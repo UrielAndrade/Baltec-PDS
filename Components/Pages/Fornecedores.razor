@@ -42,6 +42,7 @@
                         <th>E-mail</th>
                         <th>Cidade/UF</th>
                         <th>Status</th>
+                        <th class="text-end">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -59,10 +60,39 @@
                                     @(f.Ativo ? "Ativo" : "Inativo")
                                 </span>
                             </td>
+                            <td class="text-end">
+                                @if (f.Ativo)
+                                {
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => SolicitarInativacao(f)">
+                                        Inativar
+                                    </button>
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>
             </table>
+        </div>
+    }
+
+    @if (fornecedorSelecionado != null)
+    {
+        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmar Inativação</h5>
+                        <button type="button" class="btn-close" @onclick="CancelarInativacao"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Deseja realmente inativar o fornecedor <strong>@fornecedorSelecionado.RazaoSocial</strong>?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="CancelarInativacao">Cancelar</button>
+                        <button type="button" class="btn btn-danger" @onclick="ConfirmarInativacao">Inativar</button>
+                    </div>
+                </div>
+            </div>
         </div>
     }
 </div>
@@ -71,6 +101,7 @@
     private List<Fornecedor> fornecedores = new();
     private string termoBusca = string.Empty;
     private bool carregando = true;
+    private Fornecedor? fornecedorSelecionado;
 
     private IEnumerable<Fornecedor> FornecedoresFiltrados => string.IsNullOrWhiteSpace(termoBusca)
         ? fornecedores
@@ -83,5 +114,24 @@
     {
         fornecedores = await FornecedorDAO.ListarTodosAsync();
         carregando = false;
+    }
+
+    private void SolicitarInativacao(Fornecedor fornecedor)
+    {
+        fornecedorSelecionado = fornecedor;
+    }
+
+    private void CancelarInativacao()
+    {
+        fornecedorSelecionado = null;
+    }
+
+    private async Task ConfirmarInativacao()
+    {
+        if (fornecedorSelecionado == null) return;
+
+        await FornecedorDAO.InativarAsync(fornecedorSelecionado.Id);
+        fornecedorSelecionado = null;
+        fornecedores = await FornecedorDAO.ListarTodosAsync();
     }
 }
