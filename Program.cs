@@ -51,6 +51,8 @@ var api = app.MapGroup("/api");
 api.MapGet("/health", () => Results.Ok(new { status = "ok", timestamp = DateTime.UtcNow }));
 api.MapGet("/clientes", async (ClienteDAO dao) => Results.Ok(await dao.ListarTodosAsync()));
 api.MapGet("/fornecedores", async (FornecedorDAO dao) => Results.Ok(await dao.ListarTodosAsync()));
+api.MapDelete("/fornecedores/{id:int}", async (int id, FornecedorDAO dao) =>
+    await dao.InativarAsync(id) ? Results.NoContent() : Results.NotFound());
 api.MapGet("/equipamentos", async (EquipamentoDAO dao) => Results.Ok(await dao.ListarTodosAsync()));
 api.MapGet("/componentes", async (ComponenteDAO dao) => Results.Ok(await dao.ListarTodosAsync()));
 api.MapGet("/os", async (OrdemServicoDAO dao) => Results.Ok(await dao.ListarTodasAsync()));
