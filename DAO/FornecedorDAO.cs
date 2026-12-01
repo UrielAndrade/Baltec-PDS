@@ -53,4 +53,15 @@ public class FornecedorDAO : BaseDAO
 
         return lista;
     }
+
+    public async Task<bool> InativarAsync(int id)
+    {
+        using var conexao = await OpenConnectionAsync();
+        const string sql = "UPDATE fornecedor SET ativo = 0 WHERE id = @id";
+        using var comando = new MySqlCommand(sql, conexao);
+        comando.Parameters.AddWithValue("@id", id);
+
+        var linhasAfetadas = await comando.ExecuteNonQueryAsync();
+        return linhasAfetadas > 0;
+    }
 }
