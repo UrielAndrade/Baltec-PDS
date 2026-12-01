@@ -1,0 +1,87 @@
+@page "/fornecedores"
+@using Baltec.DAO
+@using Baltec.models
+@inject FornecedorDAO FornecedorDAO
+@rendermode InteractiveServer
+
+<PageTitle>Fornecedores - Baltec</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Fornecedores</h2>
+            <p class="text-muted mb-0">Lista de fornecedores cadastrados</p>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <input type="text" class="form-control" placeholder="Buscar por razão social, nome fantasia ou CNPJ/CPF..."
+                   @bind="termoBusca" @bind:event="oninput" />
+        </div>
+    </div>
+
+    @if (carregando)
+    {
+        <p>Carregando fornecedores...</p>
+    }
+    else if (!FornecedoresFiltrados.Any())
+    {
+        <div class="alert alert-info">Nenhum fornecedor encontrado.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Razão Social</th>
+                        <th>Nome Fantasia</th>
+                        <th>CNPJ/CPF</th>
+                        <th>Telefone</th>
+                        <th>E-mail</th>
+                        <th>Cidade/UF</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var f in FornecedoresFiltrados)
+                    {
+                        <tr>
+                            <td>@f.RazaoSocial</td>
+                            <td>@(f.NomeFantasia ?? "-")</td>
+                            <td>@f.CnpjCpf</td>
+                            <td>@(f.Telefone ?? "-")</td>
+                            <td>@(f.Email ?? "-")</td>
+                            <td>@($"{f.Cidade ?? "-"}/{f.Estado ?? "-"}")</td>
+                            <td>
+                                <span class="badge @(f.Ativo ? "bg-success" : "bg-secondary")">
+                                    @(f.Ativo ? "Ativo" : "Inativo")
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Fornecedor> fornecedores = new();
+    private string termoBusca = string.Empty;
+    private bool carregando = true;
+
+    private IEnumerable<Fornecedor> FornecedoresFiltrados => string.IsNullOrWhiteSpace(termoBusca)
+        ? fornecedores
+        : fornecedores.Where(f =>
+            f.RazaoSocial.Contains(termoBusca, StringComparison.OrdinalIgnoreCase) ||
+            (f.NomeFantasia?.Contains(termoBusca, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            f.CnpjCpf.Contains(termoBusca, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        fornecedores = await FornecedorDAO.ListarTodosAsync();
+        carregando = false;
+    }
+}

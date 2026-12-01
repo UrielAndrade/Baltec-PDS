@@ -1,0 +1,89 @@
+@page "/clientes"
+@using Baltec.DAO
+@using Baltec.models
+@inject ClienteDAO ClienteDAO
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<PageTitle>Clientes - Baltec</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Clientes</h2>
+            <p class="text-muted mb-0">Gerenciamento de clientes cadastrados</p>
+        </div>
+        <a href="/cadastro-cliente" class="btn btn-primary">+ Novo Cliente</a>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <input type="text" class="form-control" placeholder="Buscar por razão social, nome fantasia ou CNPJ/CPF..."
+                   @bind="termoBusca" @bind:event="oninput" />
+        </div>
+    </div>
+
+    @if (carregando)
+    {
+        <p>Carregando clientes...</p>
+    }
+    else if (!ClientesFiltrados.Any())
+    {
+        <div class="alert alert-info">Nenhum cliente encontrado.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Razão Social</th>
+                        <th>Nome Fantasia</th>
+                        <th>CNPJ/CPF</th>
+                        <th>Telefone</th>
+                        <th>E-mail</th>
+                        <th>Cidade/UF</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in ClientesFiltrados)
+                    {
+                        <tr>
+                            <td>@c.RazaoSocial</td>
+                            <td>@(c.NomeFantasia ?? "-")</td>
+                            <td>@c.CnpjCpf</td>
+                            <td>@(c.Telefone ?? "-")</td>
+                            <td>@(c.Email ?? "-")</td>
+                            <td>@($"{c.Cidade ?? "-"}/{c.Estado ?? "-"}")</td>
+                            <td>
+                                <span class="badge @(c.Ativo ? "bg-success" : "bg-secondary")">
+                                    @(c.Ativo ? "Ativo" : "Inativo")
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Cliente> clientes = new();
+    private string termoBusca = string.Empty;
+    private bool carregando = true;
+
+    private IEnumerable<Cliente> ClientesFiltrados => string.IsNullOrWhiteSpace(termoBusca)
+        ? clientes
+        : clientes.Where(c =>
+            c.RazaoSocial.Contains(termoBusca, StringComparison.OrdinalIgnoreCase) ||
+            (c.NomeFantasia?.Contains(termoBusca, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            c.CnpjCpf.Contains(termoBusca, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        clientes = await ClienteDAO.ListarTodosAsync();
+        carregando = false;
+    }
+}

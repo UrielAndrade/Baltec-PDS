@@ -19,6 +19,6 @@ public class DatabaseConnection
     public string GetConnectionString()
     {
         return _configuration.GetConnectionString("DefaultConnection") 
-            ?? "Server=localhost;Port=3360;Database=baltec;User=root;Password=root;Connection Timeout=15;";
+            ?? "Server=localhost;Port=3306;Database=baltec;User=root;Password=root;Connection Timeout=15;";
     }
 }

@@ -23,33 +23,11 @@ services:
       - baltec_net
 
   # ---------------------------------------------------------------------------
-  # INTERFACE VISUAL DO BANCO: phpMyAdmin (substituto do phpMyAdmin do XAMPP)
-  # Acesse em: http://localhost:8081
-  # ---------------------------------------------------------------------------
-  baltec-pma:
-    image: phpmyadmin:latest
-    container_name: baltec_phpmyadmin
-    restart: unless-stopped
-    environment:
-      PMA_HOST: baltec-db
-      PMA_PORT: 3306
-      PMA_USER: root
-      PMA_PASSWORD: root
-      UPLOAD_LIMIT: 64M
-    ports:
-      - "8081:80"
-    depends_on:
-      baltec-db:
-        condition: service_healthy
-    networks:
-      - baltec_net
-
-  # ---------------------------------------------------------------------------
-  # APLICAÇÃO C# BLAZOR (Opcional no modo Híbrido)
-  # Ativado com: docker compose --profile full up -d --build
+  # APLICAÇÃO C# BLAZOR
+  # Acesse em: http://localhost:8080
+  # Para rodar apenas o banco (modo local): docker compose up -d baltec-db
   # ---------------------------------------------------------------------------
   baltec-app:
-    profiles: ["full", "app"]
     build:
       context: .
       dockerfile: Dockerfile
